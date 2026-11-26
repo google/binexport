@@ -28,6 +28,13 @@
 // buffers, similar to a class with just static methods.
 namespace security::binexport {
 
+// Returns the start address for a basic block. Takes care of instructions
+// without an address (that are part of a continuous run of instructions, for
+// example). Returns an error, if no address can be found for the basic block.
+// Note that this should not happen with well-formed BinExport2 protos.
+absl::StatusOr<Address> GetBasicBlockAddress(const BinExport2& proto,
+                                             int index);
+
 // Returns the address for an instruction. Takes care of instructions without an
 // address (that are part of a continuous run of instructions, for example).
 // Returns an error, if no address can be found for the instruction. Note that

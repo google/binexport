@@ -24,6 +24,21 @@
 
 namespace security::binexport {
 
+absl::StatusOr<Address> GetBasicBlockAddress(const BinExport2& proto,
+                                             int index) {
+  if (index < 0 || index >= proto.basic_block_size()) {
+    return absl::InvalidArgumentError(
+        absl::StrCat("Basic block index ", index, " out of range"));
+  }
+  const BinExport2::BasicBlock& basic_block = proto.basic_block(index);
+  if (basic_block.instruction_index().empty()) {
+    return absl::FailedPreconditionError(
+        absl::StrCat("Basic block ", index, " has no instructions"));
+  }
+  return GetInstructionAddress(proto,
+                               basic_block.instruction_index(0).begin_index());
+}
+
 absl::StatusOr<Address> GetInstructionAddress(const BinExport2& proto,
                                               int index) {
   if (index < 0 || index >= proto.instruction_size()) {
