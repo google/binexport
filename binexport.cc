@@ -18,11 +18,18 @@
 
 #include "third_party/absl/log/check.h"
 #include "third_party/absl/log/log.h"
+#include "third_party/absl/status/status.h"
+#include "third_party/absl/strings/str_cat.h"
 #include "third_party/zynamics/binexport/util/types.h"
 
 namespace security::binexport {
 
-Address GetInstructionAddress(const BinExport2& proto, int index) {
+absl::StatusOr<Address> GetInstructionAddress(const BinExport2& proto,
+                                              int index) {
+  if (index < 0 || index >= proto.instruction_size()) {
+    return absl::InvalidArgumentError(
+        absl::StrCat("Instruction index ", index, " out of range"));
+  }
   // Either the instruction has an address stored directly or we keep iterating
   // previous instructions until we find one that does, adding the correct
   // offset. This assumes that there will always be a previous instruction with
@@ -31,24 +38,30 @@ Address GetInstructionAddress(const BinExport2& proto, int index) {
   if (instruction->has_address()) {
     return instruction->address();
   }
+  if (index == 0) {
+    return absl::FailedPreconditionError("Instruction 0 has no address");
+  }
   int delta = 0;
-  for (--index; index >= 0; --index) {
-    instruction = &proto.instruction(index);
+  for (int i = index - 1; i >= 0; --i) {
+    instruction = &proto.instruction(i);
     delta += instruction->raw_bytes().size();
     if (instruction->has_address()) {
       return instruction->address() + delta;
     }
   }
-  LOG(QFATAL) << "Invalid instruction index";
-  return 0;  // Not reached.
+  return absl::FailedPreconditionError(
+      absl::StrCat("Instruction ", index, " has no resolvable address"));
 }
 
 std::vector<Address> GetAllInstructionAddresses(const BinExport2& proto) {
-  std::vector<Address> result;
-  if (proto.instruction_size() == 0) {
-    return result;
+  if (proto.instruction().empty()) {
+    return {};
   }
-  QCHECK(proto.instruction(0).has_address());
+  DCHECK(proto.instruction(0).has_address());
+  if (!proto.instruction(0).has_address()) {
+    return {};
+  }
+  std::vector<Address> result;
   result.reserve(proto.instruction_size());
   Address address = 0;
   Address next_address = 0;

@@ -188,10 +188,18 @@ void DumpBinExport2(const BinExport2& proto) {
   }
 
   for (const auto& flow_graph : proto.flow_graph()) {
-    auto function_address = GetInstructionAddress(
-        proto, proto.basic_block(flow_graph.entry_basic_block_index())
-                   .instruction_index(0)
-                   .begin_index());
+    Address function_address;
+    if (absl::StatusOr<Address> address = GetInstructionAddress(
+            proto, proto.basic_block(flow_graph.entry_basic_block_index())
+                       .instruction_index(0)
+                       .begin_index());
+        address.ok()) {
+      function_address = *address;
+    } else {
+      absl::PrintF("Failed to get instruction address for function: %s\n",
+                   address.status().ToString());
+      continue;
+    }
     const auto info = absl::StrCat(FormatAddress(function_address), " ; ",
                                    function_names[function_address]);
     absl::PrintF("\n%s\n", info);
@@ -213,7 +221,17 @@ void DumpBinExport2(const BinExport2& proto) {
           const auto& instruction = proto.instruction(i);
           Address instruction_address = computed_instruction_address;
           if (last_instruction_index != i - 1 || instruction.has_address()) {
-            instruction_address = GetInstructionAddress(proto, i);
+            if (absl::StatusOr<Address> address =
+                    GetInstructionAddress(proto, i);
+                address.ok()) {
+              instruction_address = *address;
+            } else {
+              absl::PrintF(
+                  "Failed to get instruction address for instruction index %d: "
+                  "%s\n",
+                  i, address.status().ToString());
+              continue;
+            }
           }
 
           if (i == begin_index) {

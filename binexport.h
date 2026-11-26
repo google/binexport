@@ -1,4 +1,4 @@
-// Copyright 2011-2024 Google LLC
+// Copyright 2011-2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -20,6 +20,7 @@
 
 #include <vector>
 
+#include "third_party/absl/status/statusor.h"
 #include "third_party/zynamics/binexport/binexport2.pb.h"
 #include "third_party/zynamics/binexport/util/types.h"
 
@@ -29,10 +30,10 @@ namespace security::binexport {
 
 // Returns the address for an instruction. Takes care of instructions without an
 // address (that are part of a continuous run of instructions, for example).
-// Aborts the process with a fatal error, if no address can be found for the
-// instruction. Note that this should note happen with well-formed BinExport2
-// protos. If the specified index is out of bounds, the behavior is undefined.
-Address GetInstructionAddress(const BinExport2& proto, int index);
+// Returns an error, if no address can be found for the instruction. Note that
+// this should not happen with well-formed BinExport2 protos.
+absl::StatusOr<Address> GetInstructionAddress(const BinExport2& proto,
+                                              int index);
 
 // Like above, but returns the addresses for all instructions in a BinExport2
 // proto. This function is more efficient than calling GetInstructionAddress()
