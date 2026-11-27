@@ -136,8 +136,10 @@ std::vector<Address> FlowGraph::FindBasicBlockBreaks(
 
       // If the last nop flows into an instruction with an in-degree of 1 it is
       // the only incoming code flow and a function should be created.
-      auto potential_entry_point = GetNextInstruction(instructions, last_nop);
-      if (potential_entry_point->GetInDegree() == 1) {
+      if (auto potential_entry_point =
+              GetNextInstruction(instructions, last_nop);
+          potential_entry_point != instructions->end() &&
+          potential_entry_point->GetInDegree() == 1) {
         call_graph->AddFunction(potential_entry_point->GetAddress());
       }
     }

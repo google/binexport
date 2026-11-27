@@ -281,6 +281,16 @@ target_link_libraries(binexport_core PUBLIC
   absl::time
   binexport_shared
 )
+if(BUILD_TESTING AND BINEXPORT_BUILD_TESTING)
+  add_executable(binexport_core_test
+    flow_graph_test.cc
+  )
+  target_link_libraries(binexport_core_test PUBLIC
+    binexport_test_base
+    binexport_core
+  )
+  gtest_discover_tests(binexport_core_test)
+endif()
 
 # IDA Pro plugins
 if(BINEXPORT_ENABLE_IDAPRO)
