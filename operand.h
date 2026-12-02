@@ -23,7 +23,6 @@
 #include "third_party/absl/container/node_hash_map.h"
 #include "third_party/zynamics/binexport/expression.h"
 
-#pragma pack(push, 1)
 class Operand {
  public:
   using OperandCache = absl::node_hash_map<std::string, Operand>;
@@ -54,7 +53,6 @@ class Operand {
   uint32_t expression_index_;
   uint8_t expression_count_;
 };
-#pragma pack(pop)
 
 using Operands = std::vector<Operand*>;
 

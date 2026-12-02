@@ -72,7 +72,6 @@ enum {
   FLAG_ENTRY_POINT = 1 << 8,
 };
 
-#pragma pack(push, 1)
 class Instruction {
  public:
   using GetBytesCallback = std::function<std::string(const Instruction&)>;
@@ -136,11 +135,15 @@ class Instruction {
   const std::string* mnemonic_;  // 4|8 + overhead in stringcache
   Address address_;              // 8
   uint32_t operand_index_;       // 4 + overhead in operand pointer vector
-  uint8_t operand_count_;        // 1
   uint16_t in_degree_;  // 2 TODO(cblichmann): in-degree count in edges.
-  uint8_t size_;        // 1
+  uint8_t operand_count_;        // 1
+  uint8_t size_;                 // 1
 };
-#pragma pack(pop)
+
+// Millions of Instruction instances are stored contiguously in Instructions.
+// Keep members ordered to avoid padding bloat without resorting to
+// #pragma pack.
+static_assert(sizeof(Instruction) == 24);
 
 // TODO(cblichmann): Remove this hack. It's here because IDA defines a global
 //                   variable of the same name.

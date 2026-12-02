@@ -52,7 +52,6 @@ class BasicBlockInstructions {
 
 using BasicBlocks = std::vector<BasicBlock*>;
 
-#pragma pack(push, 1)
 class BasicBlock {
  private:
   // Important: This must be a sorted container.
@@ -186,6 +185,5 @@ class BasicBlock {
   int id_;  // Careful: This might not stay constant for shared basic blocks.
   InstructionRanges ranges_;
 };
-#pragma pack(pop)
 
 #endif  // BASIC_BLOCK_H_

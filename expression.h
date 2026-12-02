@@ -27,7 +27,6 @@
 #include "third_party/absl/strings/string_view.h"
 #include "third_party/zynamics/binexport/util/types.h"
 
-#pragma pack(push, 1)
 class Expression {
  public:
   using ExpressionCache = absl::node_hash_map<std::string, Expression>;
@@ -137,10 +136,10 @@ class Expression {
 
     std::string symbol_ = "";
     uint64_t immediate_ = 0;
+    const Expression* parent_ = nullptr;
     uint16_t position_ = 0;
     bool relocatable_ = false;
     Expression::Type type_;
-    const Expression* parent_ = nullptr;
   };
 
  private:
@@ -166,7 +165,6 @@ class Expression {
   inline static thread_local ExpressionCache expression_cache_;
   inline static thread_local int global_id_ = 0;
 };
-#pragma pack(pop)
 
 using Expressions = std::vector<Expression*>;
 std::ostream& operator<<(std::ostream& stream, const Expression& expression);

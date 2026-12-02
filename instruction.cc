@@ -302,8 +302,8 @@ Instruction::Instruction(Address address, Address next_instruction,
     : mnemonic_(CacheString(mnemonic)),
       address_(address),
       operand_index_(operands_.size()),
-      operand_count_(operands.size()),
       in_degree_(0),
+      operand_count_(operands.size()),
       size_(size) {
   std::copy(operands.begin(), operands.end(), std::back_inserter(operands_));
   ++instance_count_;
@@ -322,8 +322,8 @@ Instruction& Instruction::operator=(const Instruction& one) {
   mnemonic_ = one.mnemonic_;
   address_ = one.address_;
   operand_index_ = one.operand_index_;
-  operand_count_ = one.operand_count_;
   in_degree_ = one.in_degree_;
+  operand_count_ = one.operand_count_;
   size_ = one.size_;
   return *this;
 }
@@ -332,8 +332,8 @@ Instruction::Instruction(const Instruction& one)
     : mnemonic_(one.mnemonic_),
       address_(one.address_),
       operand_index_(one.operand_index_),
-      operand_count_(one.operand_count_),
       in_degree_(one.in_degree_),
+      operand_count_(one.operand_count_),
       size_(one.size_) {
   ++instance_count_;
 }
