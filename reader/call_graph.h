@@ -23,6 +23,7 @@
 #include <memory>
 #include <string>
 
+#include "third_party/absl/status/statusor.h"
 #include "third_party/zynamics/binexport/binexport2.pb.h"
 #include "third_party/zynamics/binexport/util/types.h"
 
@@ -83,6 +84,10 @@ class CallGraph {
 
   // Factory method to read and initialize a call graph from a BinExport2
   // protocol buffer.
+  static absl::StatusOr<std::unique_ptr<CallGraph>> FromBinExport2(
+      const BinExport2& proto);
+
+  [[deprecated("Use FromBinExport2 that returns a StatusOr instead.")]]
   static std::unique_ptr<CallGraph> FromBinExport2Proto(
       const BinExport2& proto);
 

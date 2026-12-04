@@ -316,6 +316,9 @@ target_link_libraries(binexport_reader PUBLIC
   absl::check
   absl::inlined_vector
   absl::log
+  absl::status
+  absl::status_macros
+  absl::statusor
   absl::strings
   binexport_shared
 )
